@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Quick Note</title>
+  <!-- Editorial & clean sans-serif pairing (falls back gracefully offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-neutral: #f7f5f2;
+      --surface-neutral: #ffffff;
+      --ink-primary: #1c1a18;
+      --ink-muted: #6e6862;
+      --border-subtle: rgba(28, 26, 24, 0.12);
+
+      /* Birthday Palette */
+      --bday-bg-top: #fdf8f5;
+      --bday-bg-bottom: #f6ebe6;
+      --bday-accent: #c58f65;
+      --bday-blush: #e5b7b0;
+      --bday-sage: #8da08e;
+      --bday-ink: #2b2320;
+
+      /* New Year Palette */
+      --ny-bg: #0b0e17;
+      --ny-surface: #131826;
+      --ny-gold: #e6c687;
+      --ny-gold-dim: rgba(230, 198, 135, 0.35);
+      --ny-white: #f5f2eb;
+      --ny-muted: #9ba3b5;
+
+      /* Christmas Palette */
+      --xmas-bg-top: #10201a;
+      --xmas-bg-bottom: #0b1411;
+      --xmas-gold: #e6c687;
+      --xmas-white: #f6f0e6;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-neutral);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       VIEW SYSTEM (Full-screen 100dvh stacked layers)
+       ========================================================================= */
+    .view {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.65s var(--ease-out-expo),
+                  transform 0.65s var(--ease-out-expo),
+                  visibility 0.65s;
+      overflow: hidden;
+    }
+
+    .view.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       SHARED BUTTONS & BACK NAVIGATION
+       ========================================================================= */
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--ink-primary);
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 14px 36px;
+      min-height: 50px;
+      min-width: 148px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background: #332f2b;
+      box-shadow: 0 8px 20px rgba(28, 26, 24, 0.14);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-back {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(28, 26, 24, 0.14);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--bday-ink);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-back:active {
+      transform: scale(0.92);
+    }
+
+    .btn-back--dark {
+      border-color: rgba(230, 198, 135, 0.28);
+      background: rgba(19, 24, 38, 0.65);
+      color: var(--ny-gold);
+    }
+
+    /* =========================================================================
+       1. INTRO SEQUENCE VIEW
+       ========================================================================= */
+    #view-intro {
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--bg-neutral) 75%);
+    }
+
+    .intro-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      gap: 40px;
+    }
+
+    .intro-word-stage {
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .intro-word {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 6.8vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+      user-select: none;
+    }
+
+    .intro-word.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-word.exit {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .intro-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Minimalist dot progress indicator */
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(28, 26, 24, 0.16);
+      transition: width 0.35s var(--ease-out-expo), background-color 0.35s ease;
+    }
+
+    .progress-dot.active {
+      width: 20px;
+      background: var(--ink-primary);
+    }
+
+    .progress-dot.done {
+      background: rgba(28, 26, 24, 0.48);
+    }
+
+    /* =========================================================================
+       2. PASSCODE LOCK SCREEN
+       ========================================================================= */
+    #view-passcode {
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--bg-neutral) 75%);
+    }
+
+    .passcode-card {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 28px;
+    }
+
+    .passcode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+    }
+
+    .passcode-prompt {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .passcode-input-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Hidden real input overlaid on stylized 8-digit boxes for great mobile UX */
+    .passcode-real-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 54px;
+      opacity: 0;
+      cursor: text;
+      z-index: 5;
+      font-size: 16px; /* Prevents iOS zoom */
+    }
+
+    .digit-boxes {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media (min-width: 420px) {
+      .digit-boxes {
+        gap: 8px;
+      }
+    }
+
+    .digit-box {
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid rgba(28, 26, 24, 0.16);
+      background: var(--surface-neutral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .digit-box.filled {
+      border-color: rgba(28, 26, 24, 0.45);
+    }
+
+    .digit-box.cursor {
+      border-color: var(--ink-primary);
+      box-shadow: 0 0 0 3px rgba(28, 26, 24, 0.08);
+    }
+
+    .passcode-error {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: #a94438;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .passcode-error.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes horizontalShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(7px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(4px); }
+      88% { transform: translateX(-2px); }
+    }
+
+    .shake {
+      animation: horizontalShake 0.46s ease;
+    }
+
+    /* =========================================================================
+       3. TWO-CARD SELECTION HUB (+ Christmas Card & Scrollable Secret Card)
+       ========================================================================= */
+    #view-hub {
+      background: var(--bg-neutral);
+      justify-content: flex-start;
+      padding: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hub-container {
+      width: 100%;
+      max-width: 780px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 40px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-shrink: 0;
+    }
+
+    .hub-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    @media (min-width: 640px) {
+      .hub-grid {
+        grid-template-columns: repeat(3, 1fr);
+        max-width: 740px;
+        gap: 22px;
+      }
+    }
+
+    .hub-card {
+      appearance: none;
+      border-radius: 22px;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
+    }
+
+    @media (min-width: 640px) {
+      .hub-card {
+        padding: 36px 24px;
+        gap: 18px;
+      }
+    }
+
+    .hub-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .hub-card:active {
+      transform: scale(0.97);
+    }
+
+    .hub-card--birthday {
+      background: linear-gradient(160deg, #fffdfb 0%, #f7ece7 100%);
+      border: 1px solid rgba(197, 143, 101, 0.28);
+      color: var(--bday-ink);
+      box-shadow: 0 12px 28px rgba(197, 143, 101, 0.12);
+    }
+
+    .hub-card--newyear {
+      background: linear-gradient(160deg, #161c2e 0%, #0b0e17 100%);
+      border: 1px solid rgba(230, 198, 135, 0.32);
+      color: var(--ny-gold);
+      box-shadow: 0 12px 28px rgba(11, 14, 23, 0.24);
+    }
+
+    .hub-card--christmas {
+      grid-column: span 2;
+      background: linear-gradient(160deg, #1a3329 0%, #0d1a15 100%);
+      border: 1px solid rgba(230, 198, 135, 0.32);
+      color: var(--xmas-white);
+      box-shadow: 0 12px 28px rgba(11, 20, 17, 0.28);
+    }
+
+    @media (min-width: 640px) {
+      .hub-card--christmas {
+        grid-column: span 1;
+      }
+    }
+
+    .hub-card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 4.8vw, 1.75rem);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .hub-card-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.68;
+    }
+
+    
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* Compact third card revealed when scrolling down in the hub */
+    .secret-footer-zone {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 45dvh 20px max(72px, env(safe-area-inset-bottom) + 48px);
+      flex-shrink: 0;
+    }
+
+    .secret-card-btn {
+      appearance: none;
+      width: 100%;
+      max-width: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(197, 143, 101, 0.34);
+      background: rgba(255, 252, 249, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--bday-ink);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(197, 143, 101, 0.14);
+      transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .secret-card-btn:hover {
+      transform: translateY(-2px);
+      background: #fffdfb;
+      box-shadow: 0 14px 28px rgba(197, 143, 101, 0.2);
+    }
+
+    .secret-card-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================================
+       4. HAPPY BIRTHDAY VIEW
+       ========================================================================= */
+    #view-birthday {
+      background: linear-gradient(175deg, var(--bday-bg-top) 0%, var(--bday-bg-bottom) 100%);
+      color: var(--bday-ink);
+      justify-content: center;
+      padding: max(60px, env(safe-area-inset-top) + 40px) 20px max(28px, env(safe-area-inset-bottom) + 18px);
+    }
+
+    /* Hanging triangular bunting banner */
+    .bday-bunting {
+      position: absolute;
+      top: max(6px, env(safe-area-inset-top));
+      left: 0;
+      width: 100%;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      padding: 0 4px;
+      transform-origin: top center;
+      animation: buntingSway 6.5s ease-in-out infinite;
+    }
+
+    .bday-bunting svg {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes buntingSway {
+      0%, 100% { transform: rotate(-0.6deg) translateY(0); }
+      50% { transform: rotate(0.6deg) translateY(2px); }
+    }
+
+    .lights-dim-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(16, 13, 18, 0.42) 0%, rgba(10, 8, 12, 0.84) 70%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.85s var(--ease-out-expo);
+    }
+
+    #view-birthday.lights-off .lights-dim-overlay {
+      opacity: 1;
+    }
+
+    .bday-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .bday-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 10vw, 4rem);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--bday-ink);
+      margin-top: 8px;
+      transition: color 0.85s ease;
+    }
+
+    #view-birthday.lights-off .bday-heading {
+      color: #f3e9e2;
+    }
+
+    .bday-centerpiece {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(4px, 3vw, 28px);
+      width: 100%;
+      flex: 1;
+      max-height: 360px;
+    }
+
+    .cake-interactive svg {
+      width: clamp(162px, 44vw, 215px);
+      height: auto;
+    }
+
+    .bouquet-sway {
+      width: clamp(172px, 46vw, 228px);
+      height: auto;
+      transform-origin: bottom center;
+      animation: gentleSway 5.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 420px) {
+      .bday-centerpiece {
+        gap: 0;
+      }
+      .cake-interactive svg {
+        width: clamp(148px, 44vw, 178px);
+        height: auto;
+      }
+      .bouquet-sway {
+        width: clamp(156px, 46vw, 188px);
+        height: auto;
+      }
+    }
+
+    .cake-wrap {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake-interactive {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .cake-interactive:active {
+      transform: scale(0.96);
+    }
+
+    .cake-wish-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bday-ink);
+      opacity: 0.65;
+      transition: color 0.85s ease, opacity 0.85s ease;
+    }
+
+    #view-birthday.lights-off .cake-wish-label {
+      color: #f3e9e2;
+      opacity: 0.75;
+    }
+
+    .flame {
+      transform-origin: center bottom;
+      transform-box: fill-box;
+      animation: flicker 0.55s ease-in-out infinite alternate;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #view-birthday.lights-off .flame {
+      opacity: 0;
+      animation: none;
+      transform: scale(0.2);
+    }
+
+    .smoke-wisp {
+      opacity: 0;
+      transform: translateY(0);
+      transition: opacity 0.6s ease;
+    }
+
+    #view-birthday.lights-off .smoke-wisp {
+      animation: smokeRise 2.6s ease-out infinite;
+    }
+
+    #view-birthday.lights-off .smoke-wisp-2 {
+      animation-delay: 0.5s;
+    }
+
+    #view-birthday.lights-off .smoke-wisp-3 {
+      animation-delay: 1s;
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+      30% { opacity: 0.6; }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.12); }
+    }
+
+    .bouquet-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: bouquetBloom 1.1s var(--ease-out-expo) both;
+    }
+
+    .bouquet-sway {
+      transform-origin: bottom center;
+      animation: gentleSway 5.5s ease-in-out infinite;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+
+    /* =========================================================================
+       5. HAPPY NEW YEAR VIEW
+       ========================================================================= */
+    #view-newyear {
+      background: var(--ny-bg);
+      color: var(--ny-white);
+      justify-content: space-between;
+      padding: max(68px, env(safe-area-inset-top) + 52px) 20px max(36px, env(safe-area-inset-bottom) + 24px);
+    }
+
+    #confetti-canvas,
+    #fireworks-canvas,
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #balloons-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .balloon-svg {
+      position: absolute;
+      bottom: -140px;
+      opacity: 0.72;
+      animation: floatBalloon var(--dur, 14s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes floatBalloon {
+      0% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-60dvh) translateX(var(--sway, 16px)); }
+      100% { transform: translateY(-125dvh) translateX(0); }
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1, 1) rotate(-2deg); }
+      100% { transform: scale(0.92, 1.1) rotate(2deg); }
+    }
+
+    @keyframes bouquetBloom {
+      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Subtle CSS starfield overlay */
+    .starfield {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255, 250, 235, 0.7), transparent),
+        radial-gradient(1px 1px at 32% 14%, rgba(230, 198, 135, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(255, 250, 235, 0.65), transparent),
+        radial-gradient(1px 1px at 88% 42%, rgba(230, 198, 135, 0.6), transparent),
+        radial-gradient(1.2px 1.2px at 22% 68%, rgba(255, 250, 235, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 66% 74%, rgba(230, 198, 135, 0.55), transparent);
+      animation: twinkle 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.95; }
+    }
+
+    .ny-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .ny-header {
+      margin-top: clamp(20px, 10dvh, 72px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ny-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2.6rem, 11vw, 4.6rem);
+      font-weight: 500;
+      line-height: 1.04;
+      color: var(--ny-gold);
+      text-shadow: 0 4px 28px rgba(230, 198, 135, 0.28);
+      letter-spacing: 0.01em;
+    }
+
+    .ny-divider {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--ny-gold), transparent);
+    }
+
+    /* =========================================================================
+       MERRY CHRISTMAS VIEW
+       ========================================================================= */
+    #view-christmas {
+      background: linear-gradient(175deg, var(--xmas-bg-top) 0%, var(--xmas-bg-bottom) 100%);
+      color: var(--xmas-white);
+      justify-content: space-between;
+      padding: max(68px, env(safe-area-inset-top) + 52px) 20px max(36px, env(safe-area-inset-bottom) + 24px);
+    }
+
+    .xmas-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .xmas-header {
+      margin-top: clamp(12px, 5dvh, 42px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .xmas-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 10vw, 4.2rem);
+      font-weight: 500;
+      line-height: 1.04;
+      color: var(--xmas-white);
+      text-shadow: 0 4px 24px rgba(230, 198, 135, 0.22);
+    }
+
+    .xmas-tree-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 8px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .xmas-tree-btn:active {
+      transform: scale(0.96);
+    }
+
+    .xmas-tree-hint {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(230, 198, 135, 0.72);
+    }
+
+    .xmas-star {
+      transition: filter 0.45s ease;
+    }
+
+    .xmas-ornament,
+    .xmas-ornament-alt {
+      transition: filter 0.45s ease, opacity 0.45s ease;
+    }
+
+    #view-christmas.lights-on .xmas-star {
+      filter: drop-shadow(0 0 14px rgba(230, 198, 135, 0.98));
+    }
+
+    #view-christmas.lights-on .xmas-ornament,
+    #view-christmas.lights-on .xmas-ornament-alt {
+      filter: drop-shadow(0 0 10px rgba(255, 224, 150, 0.95));
+      opacity: 1;
+    }
+
+    .xmas-ornament {
+      animation: xmasPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    .xmas-ornament-alt {
+      animation: xmasPulse 2.4s ease-in-out 1.2s infinite alternate;
+    }
+
+    @keyframes xmasPulse {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    .envelope-btn--xmas .envelope-label {
+      color: var(--xmas-gold);
+      opacity: 0.9;
+    }
+
+    /* =========================================================================
+       INTERACTIVE SVG ENVELOPE BUTTON (SHARED)
+       ========================================================================= */
+    .envelope-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .envelope-btn:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.95);
+    }
+
+    .envelope-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .envelope-btn--bday .envelope-label {
+      color: var(--bday-ink);
+      opacity: 0.8;
+    }
+
+    .envelope-btn--ny .envelope-label {
+      color: var(--ny-gold);
+      opacity: 0.9;
+    }
+
+    .envelope-svg {
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.12));
+    }
+
+    /* =========================================================================
+       LETTER MODAL OVERLAY
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 14, 13, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 36px 28px 32px;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.4s var(--ease-out-expo);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-sheet--bday {
+      background: #fffdfb;
+      color: var(--bday-ink);
+      border: 1px solid rgba(197, 143, 101, 0.26);
+    }
+
+    .modal-sheet--ny {
+      background: #141928;
+      color: var(--ny-white);
+      border: 1px solid rgba(230, 198, 135, 0.3);
+    }
+
+    .modal-sheet--xmas {
+      background: #13261f;
+      color: var(--xmas-white);
+      border: 1px solid rgba(230, 198, 135, 0.3);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(128, 128, 128, 0.12);
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:active {
+      transform: scale(0.9);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      padding-right: 32px;
+    }
+
+    .modal-sheet--ny .modal-title,
+    .modal-sheet--xmas .modal-title {
+      color: var(--ny-gold);
+    }
+
+    .modal-body {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      white-space: pre-line;
+      opacity: 0.92;
+    }
+
+    /* =========================================================================
+       6. SECRET MESSAGE SEQUENTIAL VIEW
+       ========================================================================= */
+    #view-secret {
+      background: radial-gradient(circle at 50% 38%, #211c1c 0%, #110f10 78%);
+      color: #f6efe9;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.65s var(--ease-out-expo),
+                  transform 0.65s var(--ease-out-expo),
+                  visibility 0.65s,
+                  background-color 0.75s ease,
+                  color 0.65s ease;
+    }
+
+    #view-secret::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f7f4f0 80%);
+      opacity: var(--secret-light, 0);
+      transition: opacity 0.75s var(--ease-out-expo);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #view-secret .secret-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    #view-secret.light-mode .secret-counter {
+      color: rgba(28, 26, 24, 0.56);
+    }
+
+    #view-secret.light-mode .secret-text {
+      color: #1c1a18;
+    }
+
+    #view-secret.light-mode .secret-final-accent {
+      color: #c96f73;
+    }
+
+    #view-secret.light-mode .btn-secret {
+      border-color: rgba(28, 26, 24, 0.28);
+      background: rgba(28, 26, 24, 0.06);
+      color: #1c1a18;
+    }
+
+    #view-secret.light-mode .btn-secret:hover {
+      background: rgba(28, 26, 24, 0.12);
+      border-color: rgba(28, 26, 24, 0.5);
+    }
+
+    #view-secret.light-mode .btn-back--dark {
+      border-color: rgba(28, 26, 24, 0.18);
+      background: rgba(255, 255, 255, 0.72);
+      color: #1c1a18;
+    }
+
+    .secret-inner {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .secret-counter {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 233, 0.52);
+    }
+
+    .secret-stage {
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .secret-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 6.8vw, 2.55rem);
+      font-weight: 500;
+      line-height: 1.32;
+      letter-spacing: 0.005em;
+      color: #f8f2ec;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.48s var(--ease-out-expo), transform 0.48s var(--ease-out-expo);
+      user-select: none;
+    }
+
+    .secret-text.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .secret-text.exit {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+
+    .secret-final-accent {
+      display: none;
+      color: #e5b7b0;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+    }
+
+    .secret-final-accent.show {
+      display: inline-flex;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .btn-secret {
+      appearance: none;
+      border: 1px solid rgba(246, 239, 233, 0.34);
+      background: rgba(246, 239, 233, 0.08);
+      color: #f8f2ec;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 13px 34px;
+      min-height: 48px;
+      min-width: 148px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-secret:hover {
+      background: rgba(246, 239, 233, 0.16);
+      border-color: rgba(246, 239, 233, 0.6);
+    }
+
+    .btn-secret:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden Audio Elements (Swap placeholder paths in AUDIO_CONFIG inside <script>) -->
+  <audio id="audio-intro" src="intro-music.mp3" loop preload="none"></audio>
+  <audio id="audio-birthday" src="HappyBirthday.mp3" loop preload="none"></audio>
+  <audio id="audio-newyear" src="newyear-music.mp3" loop preload="none"></audio>
+  <audio id="audio-christmas" src="christmas-music.mp3" loop preload="none"></audio>
+  <audio id="audio-secret" src="secret-music.mp3" loop preload="none"></audio>
+
+  <!-- =======================================================================
+       VIEW 1: INTRO SEQUENCE (10 Sequential Words)
+       ======================================================================= -->
+  <section id="view-intro" class="view active" aria-label="Introduction">
+    <div class="intro-inner">
+      <div class="intro-word-stage">
+        <div id="intro-word" class="intro-word"></div>
+      </div>
+
+      <div class="intro-controls">
+        <button id="intro-next-btn" class="btn-primary" type="button">Next</button>
+        <div id="progress-dots" class="progress-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 2: PASSCODE LOCK SCREEN
+       ======================================================================= -->
+  <section id="view-passcode" class="view" aria-label="Passcode Lock Screen">
+    <div class="passcode-card">
+      <div class="passcode-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+
+      <p class="passcode-prompt">Enter your birthday (MMDDYYYY)</p>
+
+      <div class="passcode-input-wrap">
+        <div id="digit-boxes-wrap" style="position: relative; width: 100%;">
+          <input
+            id="passcode-input"
+            class="passcode-real-input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="8"
+            autocomplete="off"
+            aria-label="Enter your 8-digit birthday MMDDYYYY"
+          />
+          <div id="digit-boxes" class="digit-boxes" aria-hidden="true">
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+            <span class="digit-box"></span>
+          </div>
+        </div>
+        <div id="passcode-error" class="passcode-error" role="alert">Not quite. Try MMDDYYYY again.</div>
+      </div>
+
+      <button id="unlock-btn" class="btn-primary" type="button">Unlock</button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 3: CARD SELECTION HUB (+ Scrollable Secret Message Card)
+       ======================================================================= -->
+  <section id="view-hub" class="view" aria-label="Choose a celebration">
+    <div class="hub-container">
+      <h2 class="hub-heading">Pick one first</h2>
+
+      <div class="hub-grid">
+        <!-- Card 1: Happy Birthday -->
+        <button id="card-birthday" class="hub-card hub-card--birthday" type="button">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M16 42h32v10a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V42Z" fill="#e5b7b0" />
+            <path d="M20 30h24a4 4 0 0 1 4 4v8H16v-8a4 4 0 0 1 4-4Z" fill="#f3ddd4" />
+            <rect x="30" y="18" width="4" height="12" rx="2" fill="#c58f65" />
+            <path d="M32 9c2.8 4 2.8 7 0 8.5C29.2 16 29.2 13 32 9Z" fill="#f5b857" />
+          </svg>
+          <div>
+            <div class="hub-card-title">Happy Birthday</div>
+            <div class="hub-card-sub"></div>
+          </div>
+        </button>
+
+        <!-- Card 2: Happy New Year -->
+        <button id="card-newyear" class="hub-card hub-card--newyear" type="button">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 8l3.6 18.4L54 30l-18.4 3.6L32 52l-3.6-18.4L10 30l18.4-3.6L32 8Z" fill="#e6c687" />
+            <circle cx="48" cy="14" r="2.2" fill="#e6c687" opacity="0.8" />
+            <circle cx="15" cy="48" r="1.8" fill="#f5f2eb" opacity="0.7" />
+          </svg>
+          <div>
+            <div class="hub-card-title">Happy New Year</div>
+            <div class="hub-card-sub"></div>
+          </div>
+        </button>
+
+        <!-- Card 3: Merry Christmas -->
+        <button id="card-christmas" class="hub-card hub-card--christmas" type="button">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 10l12 16H20l12-16Z" fill="#2d5a46" />
+            <path d="M32 22l16 18H16l16-18Z" fill="#244a3a" />
+            <path d="M32 34l20 18H12l20-18Z" fill="#1d3c2f" />
+            <rect x="29" y="52" width="6" height="6" rx="1" fill="#8b6548" />
+            <circle cx="32" cy="8" r="3" fill="#e6c687" />
+            <circle cx="28" cy="34" r="2.2" fill="#d96b6b" />
+            <circle cx="38" cy="44" r="2.2" fill="#e6c687" />
+          </svg>
+          <div>
+            <div class="hub-card-title">Merry Christmas</div>
+            <div class="hub-card-sub"></div>
+          </div>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Compact secret card revealed when scrolling down in the hub -->
+    <div class="secret-footer-zone">
+      <button id="open-secret-btn" class="secret-card-btn" type="button" aria-label="Open secret message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <span>Secret Message</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 4: HAPPY BIRTHDAY VIEW
+       ======================================================================= -->
+  <section id="view-birthday" class="view" aria-label="Happy Birthday">
+    <button class="btn-back" data-back="hub" type="button" aria-label="Back to selection">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div id="balloons-layer" aria-hidden="true"></div>
+    <div class="lights-dim-overlay" aria-hidden="true"></div>
+
+    <!-- Hanging triangular bunting banner -->
+    <div class="bday-bunting" aria-hidden="true">
+      <svg viewBox="0 0 650 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ceiling string -->
+        <path d="M0 10 Q325 32 650 10" stroke="#9d8372" stroke-width="1.6" fill="none" />
+        <!-- Row of 13 triangle flags spelling HAPPY BIRTHDAY -->
+        <g font-family="Inter, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle" fill="#2b2320">
+          <!-- H -->
+          <polygon points="10,12 52,15 31,52" fill="#e5b7b0" stroke="#c9968e" stroke-width="0.8" />
+          <text x="31" y="31">H</text>
+          <!-- A -->
+          <polygon points="56,15 98,18 77,55" fill="#f3ddd4" stroke="#d4b7ab" stroke-width="0.8" />
+          <text x="77" y="34">A</text>
+          <!-- P -->
+          <polygon points="102,18 144,20 123,57" fill="#c58f65" stroke="#a6744f" stroke-width="0.8" />
+          <text x="123" y="37" fill="#fffaf6">P</text>
+          <!-- P -->
+          <polygon points="148,20 190,22 169,59" fill="#8da08e" stroke="#718472" stroke-width="0.8" />
+          <text x="169" y="39" fill="#fffaf6">P</text>
+          <!-- Y -->
+          <polygon points="194,22 236,23 215,60" fill="#e5b7b0" stroke="#c9968e" stroke-width="0.8" />
+          <text x="215" y="40">Y</text>
+
+          <!-- B -->
+          <polygon points="258,23 298,24 278,60" fill="#f3ddd4" stroke="#d4b7ab" stroke-width="0.8" />
+          <text x="278" y="41">B</text>
+          <!-- I -->
+          <polygon points="301,24 341,24 321,60" fill="#c58f65" stroke="#a6744f" stroke-width="0.8" />
+          <text x="321" y="41" fill="#fffaf6">I</text>
+          <!-- R -->
+          <polygon points="344,24 384,23 364,59" fill="#8da08e" stroke="#718472" stroke-width="0.8" />
+          <text x="364" y="40" fill="#fffaf6">R</text>
+          <!-- T -->
+          <polygon points="387,23 427,22 407,58" fill="#e5b7b0" stroke="#c9968e" stroke-width="0.8" />
+          <text x="407" y="39">T</text>
+          <!-- H -->
+          <polygon points="430,22 470,20 450,57" fill="#f3ddd4" stroke="#d4b7ab" stroke-width="0.8" />
+          <text x="450" y="38">H</text>
+          <!-- D -->
+          <polygon points="473,20 513,18 493,55" fill="#c58f65" stroke="#a6744f" stroke-width="0.8" />
+          <text x="493" y="36" fill="#fffaf6">D</text>
+          <!-- A -->
+          <polygon points="516,18 556,16 536,53" fill="#8da08e" stroke="#718472" stroke-width="0.8" />
+          <text x="536" y="34" fill="#fffaf6">A</text>
+          <!-- Y -->
+          <polygon points="559,16 599,13 579,50" fill="#e5b7b0" stroke="#c9968e" stroke-width="0.8" />
+          <text x="579" y="31">Y</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="bday-content">
+      <h1 class="bday-heading">Elle</h1>
+
+      <div class="bday-centerpiece">
+        <!-- Interactive Cake -->
+        <div class="cake-wrap">
+          <button id="cake-btn" class="cake-interactive" type="button" aria-pressed="false" aria-label="Tap to make wishes">
+            <svg width="160" height="175" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path class="smoke-wisp" d="M58 46 Q54 34 60 22" stroke="#d8cfc9" stroke-width="2" stroke-linecap="round" fill="none" />
+              <path class="smoke-wisp smoke-wisp-2" d="M80 42 Q85 29 78 16" stroke="#d8cfc9" stroke-width="2.2" stroke-linecap="round" fill="none" />
+              <path class="smoke-wisp smoke-wisp-3" d="M102 46 Q106 34 100 22" stroke="#d8cfc9" stroke-width="2" stroke-linecap="round" fill="none" />
+
+              <path class="flame" d="M58 34 C62 40, 62 46, 58 48 C54 46, 54 40, 58 34 Z" fill="#f5b857" />
+              <path class="flame" d="M80 28 C84 35, 84 42, 80 44 C76 42, 76 35, 80 28 Z" fill="#f5b857" />
+              <path class="flame" d="M102 34 C106 40, 106 46, 102 48 C98 46, 98 40, 102 34 Z" fill="#f5b857" />
+
+              <rect x="54" y="48" width="8" height="24" rx="2" fill="#e5b7b0" />
+              <rect x="76" y="44" width="8" height="28" rx="2" fill="#c58f65" />
+              <rect x="98" y="48" width="8" height="24" rx="2" fill="#8da08e" />
+
+              <rect x="34" y="72" width="92" height="36" rx="8" fill="#f3ddd4" />
+              <path d="M34 84 C44 93, 54 93, 64 84 C74 93, 86 93, 96 84 C106 93, 116 93, 126 84 L126 78 C126 74 122 72 118 72 L42 72 C38 72 34 74 34 78 Z" fill="#fffaf6" />
+
+              <rect x="20" y="106" width="120" height="46" rx="10" fill="#e8c2b9" />
+              <path d="M20 120 C32 130, 44 130, 56 120 C68 130, 80 130, 92 120 C104 130, 116 130, 128 120 C134 125, 137 123, 140 120 L140 112 C140 108 136 106 132 106 L28 106 C24 106 20 108 20 112 Z" fill="#fffaf6" />
+
+              <rect x="12" y="152" width="136" height="8" rx="4" fill="#d8c3b6" />
+              <rect x="58" y="160" width="44" height="6" rx="3" fill="#c5ab9c" />
+            </svg>
+            <span class="cake-wish-label">Tap to make wishes</span>
+          </button>
+        </div>
+
+        <!-- Coral-Pink Rose Bouquet wrapped in beige kraft paper -->
+        <div class="bouquet-wrap" aria-hidden="true">
+          <svg class="bouquet-sway" width="175" height="215" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#4b6431" stroke-width="3.2" stroke-linecap="round">
+              <line x1="94" y1="226" x2="88" y2="250" />
+              <line x1="103" y1="228" x2="100" y2="254" />
+              <line x1="112" y1="228" x2="112" y2="256" />
+              <line x1="121" y1="228" x2="124" y2="253" />
+              <line x1="130" y1="225" x2="136" y2="248" />
+            </g>
+
+            <path d="M40 70 Q110 24 180 70 L166 108 L54 108 Z" fill="#c7bba6" stroke="#2c2521" stroke-width="1.8" />
+
+            <g fill="#4d6834" stroke="#263318" stroke-width="1.4">
+              <ellipse cx="64" cy="86" rx="18" ry="12" transform="rotate(-24 64 86)" />
+              <ellipse cx="92" cy="84" rx="22" ry="14" />
+              <ellipse cx="128" cy="84" rx="22" ry="14" />
+              <ellipse cx="156" cy="86" rx="18" ry="12" transform="rotate(24 156 86)" />
+              <ellipse cx="110" cy="96" rx="48" ry="18" />
+            </g>
+
+            <g stroke="#2c191e" stroke-width="1.5" stroke-linejoin="round">
+              <g transform="translate(66, 52)"><path d="M-13 6 C-15 -10, 15 -10, 13 6 C12 16, -12 16, -13 6 Z" fill="#ef4d6e" /><path d="M-7 1 C-4 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+              <g transform="translate(94, 42)"><path d="M-13 6 C-15 -10, 15 -10, 13 6 C12 16, -12 16, -13 6 Z" fill="#f25777" /><path d="M-6 0 C-3 -6, 5 -5, 5 1 C4 6, -3 6, -4 2" fill="none" /></g>
+              <g transform="translate(126, 42)"><path d="M-13 6 C-15 -10, 15 -10, 13 6 C12 16, -12 16, -13 6 Z" fill="#ef4d6e" /><path d="M-6 0 C-3 -6, 5 -5, 5 1 C4 6, -3 6, -4 2" fill="none" /></g>
+              <g transform="translate(154, 52)"><path d="M-13 6 C-15 -10, 15 -10, 13 6 C12 16, -12 16, -13 6 Z" fill="#f25777" /><path d="M-7 1 C-4 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+
+              <g transform="translate(56, 74)"><path d="M-14 6 C-16 -10, 16 -10, 14 6 C13 17, -13 17, -14 6 Z" fill="#e84366" /><path d="M-7 1 C-3 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+              <g transform="translate(86, 66)"><path d="M-14 6 C-16 -10, 16 -10, 14 6 C13 17, -13 17, -14 6 Z" fill="#f56280" /><path d="M-7 1 C-3 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+              <g transform="translate(114, 68)"><path d="M-14 6 C-16 -10, 16 -10, 14 6 C13 17, -13 17, -14 6 Z" fill="#e84366" /><path d="M-7 1 C-3 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+              <g transform="translate(144, 66)"><path d="M-14 6 C-16 -10, 16 -10, 14 6 C13 17, -13 17, -14 6 Z" fill="#f56280" /><path d="M-7 1 C-3 -6, 6 -5, 6 2 C5 6, -2 7, -4 3" fill="none" /></g>
+              <g transform="translate(164, 76)"><path d="M-13 6 C-15 -10, 15 -10, 13 6 C12 16, -12 16, -13 6 Z" fill="#ef4d6e" /><path d="M-6 0 C-3 -6, 5 -5, 5 1 C4 6, -3 6, -4 2" fill="none" /></g>
+
+              <g transform="translate(80, 90)"><path d="M-14 7 C-16 -9, 16 -9, 14 7 C13 18, -13 18, -14 7 Z" fill="#ef4d6e" /><path d="M-7 2 C-3 -5, 6 -4, 6 3 C5 7, -2 8, -4 4" fill="none" /></g>
+              <g transform="translate(110, 92)"><path d="M-15 7 C-17 -9, 17 -9, 15 7 C14 19, -14 19, -15 7 Z" fill="#f56280" /><path d="M-7 2 C-3 -5, 6 -4, 6 3 C5 7, -2 8, -4 4" fill="none" /></g>
+              <g transform="translate(140, 90)"><path d="M-14 7 C-16 -9, 16 -9, 14 7 C13 18, -13 18, -14 7 Z" fill="#e84366" /><path d="M-7 2 C-3 -5, 6 -4, 6 3 C5 7, -2 8, -4 4" fill="none" /></g>
+            </g>
+
+            <path d="M40 82 Q110 128 180 82 L124 182 Q110 190 96 182 Z" fill="#dfd2bc" stroke="#2c2521" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M96 182 L76 226 Q110 238 144 226 L124 182 Z" fill="#d3c4ab" stroke="#2c2521" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M62 96 Q84 140 104 182" stroke="#b5a68e" stroke-width="1.4" fill="none" />
+
+            <g fill="#d63f43" stroke="#2c191e" stroke-width="1.5" stroke-linejoin="round">
+              <path d="M108 182 C88 168, 72 184, 86 196 C94 202, 104 192, 108 182 Z" />
+              <path d="M112 182 C132 168, 148 184, 134 196 C126 202, 116 192, 112 182 Z" />
+              <path d="M107 186 L92 216 L101 212 L109 190 Z" />
+              <path d="M113 186 L128 216 L119 212 L111 190 Z" />
+              <ellipse cx="110" cy="183" rx="6" ry="5.5" fill="#e04c50" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <button id="open-bday-letter" class="envelope-btn envelope-btn--bday" type="button" aria-label="Open birthday letter">
+        <svg class="envelope-svg" width="76" height="54" viewBox="0 0 76 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="72" height="50" rx="8" fill="#fffdf9" stroke="#c58f65" stroke-width="2" />
+          <path d="M4 6 L38 30 L72 6" stroke="#c58f65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="38" cy="29" r="5" fill="#e5b7b0" />
+        </svg>
+        <span class="envelope-label">Tap to read</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 5: HAPPY NEW YEAR VIEW
+       ======================================================================= -->
+  <section id="view-newyear" class="view" aria-label="Happy New Year">
+    <button class="btn-back btn-back--dark" data-back="hub" type="button" aria-label="Back to selection">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+
+    <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+    <div class="starfield" aria-hidden="true"></div>
+
+    <div class="ny-content">
+      <div class="ny-header">
+        <h1 class="ny-heading">Happy New Year</h1>
+        <div class="ny-divider" aria-hidden="true"></div>
+      </div>
+
+      <button id="open-ny-letter" class="envelope-btn envelope-btn--ny" type="button" aria-label="Open New Year letter">
+        <svg class="envelope-svg" width="76" height="54" viewBox="0 0 76 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="72" height="50" rx="8" fill="#181f33" stroke="#e6c687" stroke-width="2" />
+          <path d="M4 6 L38 30 L72 6" stroke="#e6c687" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="38" cy="29" r="5" fill="#e6c687" />
+        </svg>
+        <span class="envelope-label">Tap to read</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 6: MERRY CHRISTMAS VIEW
+       ======================================================================= -->
+  <section id="view-christmas" class="view" aria-label="Merry Christmas">
+    <button class="btn-back btn-back--dark" data-back="hub" type="button" aria-label="Back to selection">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <div class="xmas-content">
+      <div class="xmas-header">
+        <h1 class="xmas-heading">Merry Christmas</h1>
+        <div class="ny-divider" aria-hidden="true"></div>
+      </div>
+
+      <button id="xmas-tree-btn" class="xmas-tree-btn" type="button" aria-pressed="false" aria-label="Tap to glow lights">
+        <svg width="260" height="240" viewBox="0 0 260 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="130" cy="222" rx="92" ry="9" fill="rgba(0,0,0,0.28)" />
+          <g transform="translate(25, 0)">
+            <rect x="93" y="186" width="24" height="36" rx="4" fill="#6b4e39" />
+            <path d="M105 92 L176 188 Q105 204 34 188 Z" fill="#1b382c" stroke="#2d5a46" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M105 56 L156 138 Q105 152 54 138 Z" fill="#234838" stroke="#356852" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M105 28 L136 92 Q105 104 74 92 Z" fill="#2c5844" stroke="#3e785e" stroke-width="1.5" stroke-linejoin="round" />
+            <path class="xmas-star" d="M105 10 L108.5 19.5 L118.5 20 L110.8 26 L113.5 35.5 L105 30 L96.5 35.5 L99.2 26 L91.5 20 L101.5 19.5 Z" fill="#e6c687" />
+            <circle class="xmas-ornament" cx="94" cy="76" r="4.5" fill="#e6c687" />
+            <circle class="xmas-ornament-alt" cx="118" cy="84" r="4" fill="#c95b5b" />
+            <circle class="xmas-ornament" cx="80" cy="122" r="5" fill="#c95b5b" />
+            <circle class="xmas-ornament-alt" cx="110" cy="116" r="4.5" fill="#e6c687" />
+            <circle class="xmas-ornament" cx="132" cy="128" r="4" fill="#f6f0e6" />
+            <circle class="xmas-ornament-alt" cx="68" cy="170" r="5.5" fill="#e6c687" />
+            <circle class="xmas-ornament" cx="102" cy="166" r="5" fill="#c95b5b" />
+            <circle class="xmas-ornament-alt" cx="138" cy="172" r="5" fill="#e6c687" />
+          </g>
+
+          <!-- Gift boxes beside the tree -->
+          <!-- Left Gift (Deep Red with Gold Ribbon) -->
+          <g transform="translate(36, 184)">
+            <rect x="0" y="8" width="42" height="32" rx="3" fill="#9e3b3f" stroke="#7d2c30" stroke-width="1.2" />
+            <rect x="-2" y="3" width="46" height="8" rx="2" fill="#b84a4e" stroke="#7d2c30" stroke-width="1.2" />
+            <rect x="18" y="3" width="6" height="37" fill="#e6c687" />
+            <rect x="0" y="21" width="42" height="5" fill="#e6c687" />
+            <path d="M21 3 C14 -6, 6 2, 19 4 Z" fill="#e6c687" />
+            <path d="M21 3 C28 -6, 36 2, 23 4 Z" fill="#e6c687" />
+          </g>
+
+          <!-- Right Gift (Warm Cream with Crimson Ribbon) -->
+          <g transform="translate(182, 190)">
+            <rect x="0" y="7" width="38" height="27" rx="3" fill="#efe4d2" stroke="#cbbba0" stroke-width="1.2" />
+            <rect x="-2" y="2" width="42" height="7" rx="2" fill="#f7f0e4" stroke="#cbbba0" stroke-width="1.2" />
+            <rect x="16" y="2" width="6" height="32" fill="#c95b5b" />
+            <rect x="0" y="18" width="38" height="4.5" fill="#c95b5b" />
+            <path d="M19 2 C12 -5, 6 1, 17 3 Z" fill="#c95b5b" />
+            <path d="M19 2 C26 -5, 32 1, 21 3 Z" fill="#c95b5b" />
+          </g>
+
+          <!-- Small Front-Right Gift (Sage Green with Gold Ribbon) -->
+          <g transform="translate(160, 200)">
+            <rect x="0" y="6" width="26" height="20" rx="2.5" fill="#3a6b54" stroke="#264a3a" stroke-width="1.2" />
+            <rect x="-1.5" y="2" width="29" height="6" rx="1.8" fill="#467d63" stroke="#264a3a" stroke-width="1.2" />
+            <rect x="11" y="2" width="4" height="24" fill="#e6c687" />
+            <path d="M13 2 C8 -3, 4 1, 12 2.5 Z" fill="#e6c687" />
+            <path d="M13 2 C18 -3, 22 1, 14 2.5 Z" fill="#e6c687" />
+          </g>
+        </svg>
+      
+      </button>
+
+      <button id="open-xmas-letter" class="envelope-btn envelope-btn--xmas" type="button" aria-label="Open Christmas letter">
+        <svg class="envelope-svg" width="76" height="54" viewBox="0 0 76 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="72" height="50" rx="8" fill="#13261f" stroke="#e6c687" stroke-width="2" />
+          <path d="M4 6 L38 30 L72 6" stroke="#e6c687" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="38" cy="29" r="5" fill="#c95b5b" />
+        </svg>
+        <span class="envelope-label">Tap to read</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       VIEW 7: SECRET MESSAGE SEQUENTIAL VIEW
+       ======================================================================= -->
+  <section id="view-secret" class="view" aria-label="Secret Message">
+    <button class="btn-back btn-back--dark" data-back="hub" type="button" aria-label="Back to selection">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+
+    <div class="secret-inner">
+      <div id="secret-counter" class="secret-counter">1 / 10</div>
+
+      <div class="secret-stage">
+        <div id="secret-final-accent" class="secret-final-accent" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="rgba(229,183,176,0.22)" />
+          </svg>
+        </div>
+        <div id="secret-text" class="secret-text"></div>
+      </div>
+
+      <button id="secret-next-btn" class="btn-secret" type="button">Next</button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MODAL OVERLAY (Shared for Birthday, New Year & Christmas Letters)
+       ======================================================================= -->
+  <div id="letter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-sheet" class="modal-sheet modal-sheet--bday">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close letter">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <h2 id="modal-title" class="modal-title">A note</h2>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       APPLICATION SCRIPT
+       ======================================================================= -->
+  <script>
+    /* =======================================================================
+       EASY CONFIGURATION — EDIT EVERYTHING HERE
+       ======================================================================= */
+
+    // 1. Audio filenames (swap these with your own MP3 paths)
+    const AUDIO_CONFIG = {
+      intro: "evergreen.mp3",
+      birthday: "HappyBirthday.mp3",
+      newyear: "Stay The Night.mp3",
+      christmas: "Snowman.mp3",
+      secretMusic: "Cursed.mp3"
+    };
+
+    // 2. The 10 sequential intro words/phrases
+    const introWords = [
+      "Hello dani/elle",
+      "Yeah, this code is for you",
+      "i'm thinking at the end of this year, i want to code for someone",
+      "And i know, you would not believe this",
+      "beacuse it's you hahaha",
+      "ang formal ko naman hahaha sge casual lang",
+      "alam ko na sometimes your exhausted and stressed ",
+      "so i  made you this",
+      "You can open it anytime, to remember me hehe",
+      "if you feel tired just open this, i hope this helps",
+      "well i guess you'll never appreciated this, but i hope you will enjoy it",
+      "this is my appreciation for all the things that memories ",
+      "this is it i guess"
+      
+    ];
+
+    // 3. Passcode (MMDDYYYY)
+    const PASSCODE = "12302008";
+
+    // 4. Customizable Letters
+    const BIRTHDAY_LETTER = {
+      title: "Happy Birthday Danielle",
+      body: `Dear Danielle,
+
+Happy birthday Dani but i actally like to call you elle, Anyways i wish you live a happy life, no overthinking, no negative thinking, and no bad luck...mabuhay ka nang gusto mo and more birthday to come.
+
+I wish also na maging okay ka, to overcome your problems that you're facing and to solve it, and sana pwede kana maka gala, kase tuwing hapon nalang ako pwede hahaha, strict kasi family mo eh hahaha.
+
+I want you to be happy elle, i want na even though i'm not there, my last wish for you is that you always find joy in the little things, overcome your anxiety and that's it.
+
+Happy Birthday again elle! btw if you like this nickname type to our convo "elle" hehe.
+
+from: Lander`
+    };
+
+    const NEWYEAR_LETTER = {
+      title: "Happy New Year elle",
+      body: `So 2027 is near na, new year new me isn't? hahaha .
+
+i hope this year brings you joy and hapiness and that you find more reasons to smile and laugh or maybe someone to make you smile and laugh more often hehe pakilala mo sakin ah hahahah.
+
+even though i'm not there, i want you to know that you're loved and appreciated. And you know you are the most precious person I know.
+
+happy new year elle!.
+
+from: Lander`
+    };
+
+    const CHRISTMAS_LETTER = {
+      title: "Merry Christmas elle",
+      body: `pahingi nga graham saka letche flan saka isang hug hahaahah joke .
+
+Happy holidays elle, hope you enjoy the season, do what ever your heart want, yung hindi mo na fefeel yung emptyness, i'm here lang just call, i really love when you call sometimes and when maingay ka keep it up.
+
+Merry Christmas elle!
+
+from: Lander`
+    };
+
+    // 5. Secret Message Sequence (10 candid messages + final message)
+    const secretMessages = [
+      "ohh, nakita mo pala hahaha",
+      "ohh, galing noh? 3in1 hahaha",
+      "Thank you hah, even though na we don't have a lot of good memories, i still remember it",
+      "Those hugs, those hands, those shoulders",
+      "That pretty face i admire, those eyes that i love to look at, those lips that i want to kiss",
+      "You know when you are inviting me to play ml when hindi we're not talking anymore, lagi akong naghihintay for you to online, sorry hah if medyo makulit ako sa game, ganon kasi ako pag comfortable hahaah .",
+      "and when you reach out sa roblox, dun talaga tayo nag uusap masinsinan noh? pati confession hahaha.",
+      "and i was shock na mahal mo padin ako, alam mo.",
+      "I'm still inlove with you, hindi ko ba alam siguro when i started to love someone, i'll love that person until the end of my life",
+      "goodthing the sakit i told you, it's nothing lang pala, healthy naman pala hahaha.",
+      "pero if you find someone else better and more deserving, i wish you'd be happy hah.",
+      "right now, i'm in the state na more focus on my self, and i want to be a better person, and for myself.",
+      "basta if i'm not around and you feel empty just open this, to know na there's someone who cares about you and it's me hahaha."
+    ];
+
+    const secretFinalMessage = "goodluck to your journey i love you";
+
+    /* =======================================================================
+       AUDIO CONTROLLER (Gracefully ignores missing placeholder files)
+       ======================================================================= */
+    const audioIntro = document.getElementById("audio-intro");
+    const audioBirthday = document.getElementById("audio-birthday");
+    const audioNewYear = document.getElementById("audio-newyear");
+    const audioChristmas = document.getElementById("audio-christmas");
+    const audioSecret = document.getElementById("audio-secret");
+
+    audioIntro.src = AUDIO_CONFIG.intro;
+    audioBirthday.src = AUDIO_CONFIG.birthday;
+    audioNewYear.src = AUDIO_CONFIG.newyear;
+    audioChristmas.src = AUDIO_CONFIG.christmas;
+    audioSecret.src = AUDIO_CONFIG.secretMusic;
+
+    let introStarted = false;
+
+    function safePlay(audioEl) {
+      if (!audioEl) return;
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+      }
+    }
+
+    function pauseAllExcept(activeEl) {
+      [audioIntro, audioBirthday, audioNewYear, audioChristmas, audioSecret].forEach((el) => {
+        if (el !== activeEl && !el.paused) {
+          el.pause();
+        }
+      });
+    }
+
+    function playTrack(trackName) {
+      const map = {
+        intro: audioIntro,
+        birthday: audioBirthday,
+        newyear: audioNewYear,
+        christmas: audioChristmas,
+        secret: audioSecret
+      };
+      const target = map[trackName];
+      pauseAllExcept(target);
+      safePlay(target);
+    }
+
+    /* =======================================================================
+       VIEW NAVIGATION
+       ======================================================================= */
+    const views = {
+      intro: document.getElementById("view-intro"),
+      passcode: document.getElementById("view-passcode"),
+      hub: document.getElementById("view-hub"),
+      birthday: document.getElementById("view-birthday"),
+      newyear: document.getElementById("view-newyear"),
+      christmas: document.getElementById("view-christmas"),
+      secret: document.getElementById("view-secret")
+    };
+
+    let currentView = "intro";
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
+      currentView = name;
+
+      if (name === "birthday") {
+        stopFireworks();
+        stopSnow();
+        playTrack("birthday");
+        spawnBalloons();
+        launchConfettiBurst();
+      } else if (name === "newyear") {
+        stopSnow();
+        playTrack("newyear");
+        startFireworks();
+      } else if (name === "christmas") {
+        stopFireworks();
+        playTrack("christmas");
+        startSnow();
+      } else if (name === "secret") {
+        stopFireworks();
+        stopSnow();
+        playTrack("secret");
+        resetSecretSequence();
+      } else {
+        stopFireworks();
+        stopSnow();
+        if (name === "hub" && introStarted) {
+          playTrack("intro");
+        }
+      }
+
+      if (name === "passcode") {
+        setTimeout(() => passcodeInput.focus(), 450);
+      }
+    }
+
+    /* =======================================================================
+       1. INTRO SEQUENCE LOGIC
+       ======================================================================= */
+    const introWordEl = document.getElementById("intro-word");
+    const introNextBtn = document.getElementById("intro-next-btn");
+    const progressDotsEl = document.getElementById("progress-dots");
+
+    let wordIndex = 0;
+    let isTransitioningWord = false;
+
+    introWords.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "progress-dot" + (idx === 0 ? " active" : "");
+      progressDotsEl.appendChild(dot);
+    });
+
+    function updateProgressDots(index) {
+      const dots = progressDotsEl.querySelectorAll(".progress-dot");
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === index);
+        dot.classList.toggle("done", i < index);
+      });
+    }
+
+    introWordEl.textContent = introWords[0];
+    requestAnimationFrame(() => introWordEl.classList.add("show"));
+
+    introNextBtn.addEventListener("click", () => {
+      if (!introStarted) {
+        introStarted = true;
+        playTrack("intro");
+      }
+
+      if (isTransitioningWord) return;
+
+      if (wordIndex >= introWords.length - 1) {
+        showView("passcode");
+        return;
+      }
+
+      isTransitioningWord = true;
+      introWordEl.classList.remove("show");
+      introWordEl.classList.add("exit");
+
+      setTimeout(() => {
+        wordIndex += 1;
+        introWordEl.textContent = introWords[wordIndex];
+        updateProgressDots(wordIndex);
+
+        introWordEl.classList.remove("exit");
+        void introWordEl.offsetWidth;
+        introWordEl.classList.add("show");
+        isTransitioningWord = false;
+      }, 240);
+    });
+
+    /* =======================================================================
+       2. PASSCODE LOGIC
+       ======================================================================= */
+    const passcodeInput = document.getElementById("passcode-input");
+    const digitBoxes = document.querySelectorAll("#digit-boxes .digit-box");
+    const digitBoxesWrap = document.getElementById("digit-boxes-wrap");
+    const passcodeError = document.getElementById("passcode-error");
+    const unlockBtn = document.getElementById("unlock-btn");
+
+    function renderDigitBoxes() {
+      const val = passcodeInput.value.replace(/\D/g, "").slice(0, 8);
+      passcodeInput.value = val;
+
+      digitBoxes.forEach((box, idx) => {
+        const char = val[idx] || "";
+        box.textContent = char;
+        box.classList.toggle("filled", Boolean(char));
+        box.classList.toggle("cursor", idx === val.length && document.activeElement === passcodeInput);
+      });
+    }
+
+    function attemptUnlock() {
+      const entered = passcodeInput.value.trim();
+      if (entered === PASSCODE) {
+        passcodeError.classList.remove("visible");
+        passcodeInput.blur();
+        showView("hub");
+      } else {
+        passcodeError.classList.add("visible");
+        digitBoxesWrap.classList.remove("shake");
+        void digitBoxesWrap.offsetWidth;
+        digitBoxesWrap.classList.add("shake");
+        passcodeInput.value = "";
+        renderDigitBoxes();
+        passcodeInput.focus();
+      }
+    }
+
+    passcodeInput.addEventListener("input", () => {
+      passcodeError.classList.remove("visible");
+      renderDigitBoxes();
+    });
+    passcodeInput.addEventListener("focus", renderDigitBoxes);
+    passcodeInput.addEventListener("blur", renderDigitBoxes);
+    passcodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        attemptUnlock();
+      }
+    });
+    unlockBtn.addEventListener("click", attemptUnlock);
+
+    /* =======================================================================
+       3. HUB NAVIGATION & BACK BUTTONS
+       ======================================================================= */
+    document.getElementById("card-birthday").addEventListener("click", () => {
+      showView("birthday");
+    });
+
+    document.getElementById("card-newyear").addEventListener("click", () => {
+      showView("newyear");
+    });
+
+    document.getElementById("card-christmas").addEventListener("click", () => {
+      showView("christmas");
+    });
+
+    document.querySelectorAll("[data-back='hub']").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showView("hub");
+      });
+    });
+
+    document.getElementById("open-secret-btn").addEventListener("click", () => {
+      showView("secret");
+    });
+
+    /* =======================================================================
+       4. LETTER MODAL LOGIC
+       ======================================================================= */
+    const modalBackdrop = document.getElementById("letter-modal");
+    const modalSheet = document.getElementById("modal-sheet");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+    const modalClose = document.getElementById("modal-close");
+
+    function openLetter(letter, theme) {
+      modalTitle.textContent = letter.title;
+      modalBody.textContent = letter.body;
+      const themeClass = theme === "newyear" ? "modal-sheet--ny" : theme === "christmas" ? "modal-sheet--xmas" : "modal-sheet--bday";
+      modalSheet.className = "modal-sheet " + themeClass;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeLetter() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("open-bday-letter").addEventListener("click", () => {
+      openLetter(BIRTHDAY_LETTER, "birthday");
+    });
+
+    document.getElementById("open-ny-letter").addEventListener("click", () => {
+      openLetter(NEWYEAR_LETTER, "newyear");
+    });
+
+    document.getElementById("open-xmas-letter").addEventListener("click", () => {
+      openLetter(CHRISTMAS_LETTER, "christmas");
+    });
+
+    modalClose.addEventListener("click", closeLetter);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeLetter();
+    });
+
+    /* =======================================================================
+       5. BIRTHDAY VISUALS: WISH MODE, BALLOONS & CONFETTI BURST
+       ======================================================================= */
+    const cakeBtn = document.getElementById("cake-btn");
+    const birthdayView = document.getElementById("view-birthday");
+
+    cakeBtn.addEventListener("click", () => {
+      const isOff = birthdayView.classList.toggle("lights-off");
+      cakeBtn.setAttribute("aria-pressed", String(isOff));
+    });
+
+    const balloonsLayer = document.getElementById("balloons-layer");
+    let balloonsInitialized = false;
+
+    function spawnBalloons() {
+      if (balloonsInitialized) return;
+      balloonsInitialized = true;
+
+      const palette = ["#e5b7b0", "#c58f65", "#8da08e", "#f0d4c3", "#d8c6b6"];
+      const positions = [6, 20, 38, 58, 74, 88];
+
+      positions.forEach((leftPct, i) => {
+        const color = palette[i % palette.length];
+        const dur = 12 + (i % 4) * 2.8;
+        const delay = i * -2.3;
+        const sway = (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 6);
+        const size = 44 + (i % 3) * 10;
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 60 110");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size * 1.8));
+        svg.classList.add("balloon-svg");
+        svg.style.left = `${leftPct}%`;
+        svg.style.setProperty("--dur", `${dur}s`);
+        svg.style.setProperty("--delay", `${delay}s`);
+        svg.style.setProperty("--sway", `${sway}px`);
+
+        svg.innerHTML = `
+          <path d="M30 64 Q26 84 32 106" stroke="rgba(90,75,68,0.28)" stroke-width="1.3" fill="none" />
+          <ellipse cx="30" cy="34" rx="22" ry="27" fill="${color}" />
+          <ellipse cx="22" cy="24" rx="5" ry="9" fill="#ffffff" opacity="0.32" transform="rotate(-18 22 24)" />
+          <path d="M26 61 L34 61 L30 66 Z" fill="${color}" />
+        `;
+
+        balloonsLayer.appendChild(svg);
+      });
+    }
+
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfettiBurst() {
+      resizeConfetti();
+      confettiPieces = [];
+      const colors = ["#c58f65", "#e5b7b0", "#8da08e", "#e8d2be", "#d99a91", "#f6c98e"];
+      const count = 90;
+
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.15 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -4 - Math.random() * 7,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          alpha: 1
+        });
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function updateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = 0;
+
+        confettiPieces.forEach((p) => {
+          p.vy += 0.16;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > confettiCanvas.height * 0.72) {
+            p.alpha -= 0.018;
+          }
+
+          if (p.alpha > 0 && p.y < confettiCanvas.height + 20) {
+            alive += 1;
+            cCtx.save();
+            cCtx.globalAlpha = Math.max(0, p.alpha);
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cCtx.restore();
+          }
+        });
+
+        if (alive > 0 && currentView === "birthday") {
+          confettiAnimId = requestAnimationFrame(updateConfetti);
+        } else {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      confettiAnimId = requestAnimationFrame(updateConfetti);
+    }
+
+    /* =======================================================================
+       6. NEW YEAR VISUALS: CONTINUOUS HTML5 CANVAS FIREWORKS
+       ======================================================================= */
+    const fwCanvas = document.getElementById("fireworks-canvas");
+    const fwCtx = fwCanvas.getContext("2d");
+    let fwRockets = [];
+    let fwParticles = [];
+    let fwAnimId = null;
+    let fwTimer = 0;
+
+    function resizeFireworks() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    function spawnRocket() {
+      const colors = ["#e6c687", "#fff3d1", "#e5a39c", "#9ec5e6", "#d7b6f2"];
+      fwRockets.push({
+        x: fwCanvas.width * (0.14 + Math.random() * 0.72),
+        y: fwCanvas.height + 10,
+        targetY: fwCanvas.height * (0.16 + Math.random() * 0.32),
+        vy: -5.8 - Math.random() * 2.4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function explodeRocket(x, y, color) {
+      const count = 48 + Math.floor(Math.random() * 24);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = 1.2 + Math.random() * 3.6;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          radius: 1.4 + Math.random() * 1.4,
+          color
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fwCtx.fillStyle = "rgba(11, 14, 23, 0.22)";
+      fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      fwTimer += 1;
+      if (fwTimer % 52 === 0 || (fwRockets.length === 0 && fwParticles.length < 18)) {
+        spawnRocket();
+      }
+
+      for (let i = fwRockets.length - 1; i >= 0; i--) {
+        const r = fwRockets[i];
+        r.y += r.vy;
+        fwCtx.beginPath();
+        fwCtx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        fwCtx.fillStyle = r.color;
+        fwCtx.fill();
+
+        if (r.y <= r.targetY) {
+          explodeRocket(r.x, r.y, r.color);
+          fwRockets.splice(i, 1);
+        }
+      }
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.vx *= 0.98;
+        p.vy *= 0.98;
+        p.vy += 0.045;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fwCtx.fillStyle = p.color;
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      fwAnimId = requestAnimationFrame(animateFireworks);
+    }
+
+    function startFireworks() {
+      resizeFireworks();
+      fwCtx.fillStyle = "#0b0e17";
+      fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+      if (fwAnimId) cancelAnimationFrame(fwAnimId);
+      fwRockets = [];
+      fwParticles = [];
+      fwTimer = 0;
+      spawnRocket();
+      fwAnimId = requestAnimationFrame(animateFireworks);
+    }
+
+    function stopFireworks() {
+      if (fwAnimId) {
+        cancelAnimationFrame(fwAnimId);
+        fwAnimId = null;
+      }
+    }
+
+    /* =======================================================================
+       7. CHRISTMAS VISUALS: FALLING SNOW + CLICKABLE GLOWING TREE
+       ======================================================================= */
+    const xmasView = document.getElementById("view-christmas");
+    const xmasTreeBtn = document.getElementById("xmas-tree-btn");
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let snowFlakes = [];
+    let snowAnimId = null;
+
+    xmasTreeBtn.addEventListener("click", () => {
+      const isOn = xmasView.classList.toggle("lights-on");
+      xmasTreeBtn.setAttribute("aria-pressed", String(isOn));
+    });
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function startSnow() {
+      resizeSnow();
+      snowFlakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 4 + Math.random() * 6,
+        vy: 0.45 + Math.random() * 1.0,
+        vx: (Math.random() - 0.5) * 0.45,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.018,
+        alpha: 0.35 + Math.random() * 0.5
+      }));
+      if (snowAnimId) cancelAnimationFrame(snowAnimId);
+      animateSnow();
+    }
+
+    function drawSnowflake(ctx, x, y, radius, rotation) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.strokeStyle = "#f6f0e6";
+      ctx.lineWidth = Math.max(0.8, radius * 0.14);
+      ctx.lineCap = "round";
+
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -radius);
+        // Tiny side branches for each arm
+        const b1 = -radius * 0.55;
+        const bLen = radius * 0.3;
+        ctx.moveTo(0, b1);
+        ctx.lineTo(-bLen * 0.7, b1 - bLen * 0.7);
+        ctx.moveTo(0, b1);
+        ctx.lineTo(bLen * 0.7, b1 - bLen * 0.7);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 3);
+      }
+
+      ctx.restore();
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowFlakes.forEach((f) => {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+        f.rot += f.vRot;
+        if (f.y > snowCanvas.height + f.r + 6) {
+          f.y = -f.r - 6;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        snowCtx.save();
+        snowCtx.globalAlpha = f.alpha;
+        drawSnowflake(snowCtx, f.x, f.y, f.r, f.rot);
+        snowCtx.restore();
+      });
+      snowAnimId = requestAnimationFrame(animateSnow);
+    }
+
+    function stopSnow() {
+      if (snowAnimId) {
+        cancelAnimationFrame(snowAnimId);
+        snowAnimId = null;
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      resizeConfetti();
+      resizeFireworks();
+      resizeSnow();
+    });
+
+    /* =======================================================================
+       8. SECRET MESSAGE SEQUENTIAL VIEW LOGIC
+       ======================================================================= */
+    const secretViewEl = document.getElementById("view-secret");
+    const secretCounterEl = document.getElementById("secret-counter");
+    const secretTextEl = document.getElementById("secret-text");
+    const secretFinalAccentEl = document.getElementById("secret-final-accent");
+    const secretNextBtn = document.getElementById("secret-next-btn");
+
+    let secretIndex = 0;
+    let isTransitioningSecret = false;
+    let isSecretFinal = false;
+
+    function updateSecretLight(step) {
+      const progress = Math.min(1, step / secretMessages.length);
+      secretViewEl.style.setProperty("--secret-light", progress.toFixed(3));
+      secretViewEl.classList.toggle("light-mode", progress >= 0.55);
+    }
+
+    function resetSecretSequence() {
+      secretIndex = 0;
+      isTransitioningSecret = false;
+      isSecretFinal = false;
+
+      updateSecretLight(0);
+      secretCounterEl.textContent = `1 / ${secretMessages.length}`;
+      secretCounterEl.style.opacity = "1";
+      secretFinalAccentEl.classList.remove("show");
+      secretNextBtn.textContent = "Next";
+
+      secretTextEl.classList.remove("show", "exit");
+      secretTextEl.textContent = secretMessages[0];
+      requestAnimationFrame(() => secretTextEl.classList.add("show"));
+    }
+
+    secretNextBtn.addEventListener("click", () => {
+      if (isTransitioningSecret) return;
+
+      if (isSecretFinal) {
+        showView("hub");
+        return;
+      }
+
+      isTransitioningSecret = true;
+      secretTextEl.classList.remove("show");
+      secretTextEl.classList.add("exit");
+
+      setTimeout(() => {
+        secretIndex += 1;
+        updateSecretLight(secretIndex);
+
+        if (secretIndex < secretMessages.length) {
+          secretCounterEl.textContent = `${secretIndex + 1} / ${secretMessages.length}`;
+          secretTextEl.textContent = secretMessages[secretIndex];
+        } else {
+          isSecretFinal = true;
+          secretCounterEl.style.opacity = "0";
+          secretTextEl.textContent = secretFinalMessage;
+          secretFinalAccentEl.classList.add("show");
+          secretNextBtn.textContent = "Back";
+        }
+
+        secretTextEl.classList.remove("exit");
+        void secretTextEl.offsetWidth;
+        secretTextEl.classList.add("show");
+        isTransitioningSecret = false;
+      }, 260);
+    });
+  </script>
+</body>
+</html>
